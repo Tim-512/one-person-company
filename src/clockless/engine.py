@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from typing import Callable
 
 from clockless.artifacts import ArtifactWriter
 from clockless.config import ClocklessConfig
@@ -171,3 +172,24 @@ def run_cycle(
         processed_tasks=processed_tasks,
         errors=errors,
     )
+
+
+def watch_loop(
+    config: ClocklessConfig,
+    *,
+    cycles: int | None = None,
+    cycle: Callable[..., object] = run_cycle,
+    sleep: Callable[[int], object] | None = None,
+    clock: Callable[[], datetime] | None = None,
+) -> None:
+    import time
+
+    sleep_fn = sleep or time.sleep
+    clock_fn = clock or _now
+    completed = 0
+    while cycles is None or completed < cycles:
+        cycle(config, now=clock_fn(), force_bezos_scan=False)
+        completed += 1
+        if cycles is not None and completed >= cycles:
+            break
+        sleep_fn(config.watch_interval_seconds)
