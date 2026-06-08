@@ -5,6 +5,6 @@ __pycache__/
 dist/
 build/
 *.egg-info/
-company/
-inbox/
-feedback/
+/company/
+/inbox/
+/feedback/
